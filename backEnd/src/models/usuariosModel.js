@@ -1,4 +1,5 @@
 
+const connection = require("../config/db");
 const db = require("../config/db");
 
 const buscarTodos = async () => {
@@ -120,11 +121,22 @@ const possuiEmprestimo = async (Id_Usuario) => {
     return emprestimos.length > 0;
 };
 
+async function buscarPorEmail(Email) {
+    const sql = `
+    SELECT *
+    FROM usuarios
+    WHERE Email = ?
+    `;
+    const [resultado] = await connection.execute(sql,[Email]);
+    return resultado[0];    
+};
+
 module.exports = {
     buscarTodos,
     buscarPorId,
     criar,
     editar,
     excluir,
-    possuiEmprestimo
+    possuiEmprestimo,
+    buscarPorEmail
 };

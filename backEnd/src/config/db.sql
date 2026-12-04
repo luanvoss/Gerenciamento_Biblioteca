@@ -134,8 +134,8 @@ VALUES
 (3, 3);
 
 ALTER TABLE usuarios
-ADD COLUMN Tipo_Usuario ENUM('admin', 'comum')
-DEFAULT 'comum';
+ADD COLUMN Tipo_Usuario ENUM('admin', 'usuario')
+DEFAULT 'usuario';
 
 UPDATE usuarios
 SET Tipo_Usuario = 'admin'

@@ -1,6 +1,7 @@
 
 const usuariosModel = require("../models/usuariosModel");
-const { verificarHashSenha } = require("../util/hash");
+const {gerarHashSenha, verificarHashSenha } = require("../util/hash");
+const {criptografia} = require("../util/criptografia")
 const jwt = require("jsonwebtoken");
 
 const login = async (req, res) => {
@@ -43,7 +44,8 @@ const login = async (req, res) => {
             },
             process.env.JWT_SECRET,
             {
-                expiresIn: "2h"
+                subject: String(usuario.id),
+                expiresIn: process.env.JWT_EXPIRES_IN
             }
         );
 
@@ -67,6 +69,63 @@ const login = async (req, res) => {
     }
 };
 
+const cadastrar = async (req,res) =>{
+try {
+        const {
+            Nome_Completo,
+            CPF,
+            Email,
+            Telefone,
+            Data_Nascimento,
+            senha
+        } = req.body;
+
+        if (!Nome_Completo || !CPF || !Email || !Telefone || !senha) {
+            return res.status(400).json({
+                error: "Preencha todos os campos obrigatórios"
+            });
+        }
+
+        const { salt, hash } = await gerarHashSenha(senha);
+
+        const {
+            iv,
+            tag,
+            valorCriptografado: cpfCriptografado
+        } = criptografar(CPF);
+
+        await usuariosModel.criar({
+            Nome_Completo,
+            CPF: cpfCriptografado,
+            cpf_iv: iv,
+            cpf_tag: tag,
+            Email,
+            Telefone,
+            Data_Nascimento,
+            senha_hash: hash,
+            senha_salt: salt,
+            Tipo_Usuario: "usuario"
+        });
+
+        return res.status(201).json({
+            mensagem: "Usuário criado com sucesso",
+            Tipo_Usuario: "usuario"
+        });
+
+    } catch (error) {
+        console.error(error);
+        return res.status(500).json({
+            error: "Erro ao criar usuário"
+        });
+    }
+};
+
+
+
+
+
+
 module.exports = {
-    login
+    login,
+    cadastrar
 };

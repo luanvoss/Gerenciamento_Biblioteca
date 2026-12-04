@@ -71,56 +71,6 @@ const buscarUsuariosPorId = async (req, res) => {
     }
 };
 
-const addUsuarios = async (req, res) => {
-    try {
-        const {
-            Nome_Completo,
-            CPF,
-            Email,
-            Telefone,
-            Data_Nascimento,
-            senha
-        } = req.body;
-
-        if (!Nome_Completo || !CPF || !Email || !Telefone || !senha) {
-            return res.status(400).json({
-                error: "Preencha todos os campos obrigatórios"
-            });
-        }
-
-        const { salt, hash } = await gerarHashSenha(senha);
-
-        const {
-            iv,
-            tag,
-            valorCriptografado: cpfCriptografado
-        } = criptografar(CPF);
-
-        await usuariosModel.criar({
-            Nome_Completo,
-            CPF: cpfCriptografado,
-            cpf_iv: iv,
-            cpf_tag: tag,
-            Email,
-            Telefone,
-            Data_Nascimento,
-            senha_hash: hash,
-            senha_salt: salt,
-            Tipo_Usuario: "comum"
-        });
-
-        return res.status(201).json({
-            mensagem: "Usuário criado com sucesso",
-            Tipo_Usuario: "comum"
-        });
-
-    } catch (error) {
-        console.error(error);
-        return res.status(500).json({
-            error: "Erro ao criar usuário"
-        });
-    }
-};
 
 const editarUsuarios = async (req, res) => {
     try {
